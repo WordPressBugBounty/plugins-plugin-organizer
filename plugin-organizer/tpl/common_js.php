@@ -3,7 +3,7 @@ wp_enqueue_script('jquery');
 wp_enqueue_script('jquery-ui-tooltip');
 wp_enqueue_script('jquery-ui-dialog');
 ?>
-<script language="javascript" src="<?php print $this->PO->urlPath; ?>/js/validation.js"></script>
+<script language="javascript" src="<?php print esc_url($this->PO->urlPath); ?>/js/validation.js"></script>
 <script language="javascript" type="text/javascript">
 	var tmpObjectCount = 0;
 	<?php
@@ -387,7 +387,7 @@ wp_enqueue_script('jquery-ui-dialog');
 	
 	function PO_reset_post_settings(postID) {
 		PO_toggle_loading('#PO-meta-wrap');
-		jQuery.post(encodeURI(ajaxurl + '?action=PO_reset_post_settings'), { 'postID': postID, PO_nonce: '<?php print $this->PO->nonce; ?>' }, function (result) {
+		jQuery.post(encodeURI(ajaxurl + '?action=PO_reset_post_settings'), { 'postID': postID, PO_nonce: '<?php print esc_html($this->PO->nonce); ?>' }, function (result) {
 			try {
 				var responseObj = jQuery.parseJSON(result);
 			} catch(err) {

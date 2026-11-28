@@ -130,7 +130,7 @@ class PluginOrganizer {
 	}
 
 	function add_filter_link(array $views) {
-		$postType = filter_input(INPUT_GET, 'post_type', FILTER_DEFAULT, array('options' => array( 'default' => 'post' )));
+		$postType = filter_input(INPUT_GET, 'post_type', FILTER_VALIDATE_REGEXP, array('options' => array( 'default' => 'post', 'regexp' => '/^[a-zA-Z0-9_\-]{0,20}$/')));
 		$filterArgs = array(
 			'po_pt_override'	=>	'1',
 			'post_type'			=>	$postType
@@ -143,7 +143,7 @@ class PluginOrganizer {
 	
 	function get_override_count($postType) {
 		global $wpdb;
-		$overrideCount = $wpdb->get_var($wpdb->prepare("SELECT pt_override FROM ".$wpdb->prefix."po_plugins WHERE post_type=%s GROUP BY post_id", $postType));
+		$overrideCount = $wpdb->get_var($wpdb->prepare("SELECT count(DISTINCT post_id) FROM ".$wpdb->prefix."po_plugins WHERE post_type=%s and pt_override != 0", $postType));
 		if (!is_numeric($overrideCount)) {
 			$overrideCount = 0;
 		}
@@ -217,7 +217,7 @@ class PluginOrganizer {
 				
 				?>
 				<script type="text/javascript" language="javascript">
-					console.log('<?php print $debugMsg; ?>');
+					console.log('<?php print esc_html($debugMsg); ?>');
 				</script>
 				<?php
 			}
@@ -245,7 +245,7 @@ class PluginOrganizer {
 	function check_version() {
 		global $pagenow;
 		##Check version and activate if needed.
-		if (get_option("PO_version_num") != "10.2.6" && !in_array($pagenow, array("plugins.php", "update-core.php", "update.php"))) {
+		if (get_option("PO_version_num") != "10.2.7" && !in_array($pagenow, array("plugins.php", "update-core.php", "update.php"))) {
 			$this->activate();
 		}
 	}
@@ -561,8 +561,8 @@ class PluginOrganizer {
 			update_option('PO_disable_plugins_frontend', 1);
 		}
 		
-		if (get_option("PO_version_num") != "10.2.6") {
-			update_option("PO_version_num", "10.2.6");
+		if (get_option("PO_version_num") != "10.2.7") {
+			update_option("PO_version_num", "10.2.7");
 		}
 
 		if (get_option('PO_disable_plugins_by_role') == "") {
@@ -778,7 +778,7 @@ class PluginOrganizer {
 			<div class="notice notice-error PO-mu-plugin-notices" style="padding: 20px;">
 				<?php
 				foreach(array_unique($PluginOrganizerMU->adminMsg) as $notice) {
-					print $notice . '<br />';
+					print wp_kses_post($notice) . '<br />';
 				}
 				?>
 			</div>
@@ -812,14 +812,14 @@ class PluginOrganizer {
 			<div class="notice notice-error PO-compat-notices <?php print ($calledFromMeta != 1)? 'PO-compatibility-header':''; ?>" style="padding: 20px;">
 				<?php
 				foreach($noticesArray as $notice) {
-					print $notice . '<br />';
+					print wp_kses_post($notice) . '<br />';
 				}
 				?>
 				<a href="#" class="PO-disable-compat-notices">Disable this warning</a>
 			</div>
 			<script type="text/javascript" language="javascript">
 				jQuery('.PO-disable-compat-notices').click(function() {
-					jQuery.post(encodeURI(ajaxurl + '?action=PO_disable_compat_notices'), {PO_nonce: '<?php print $this->nonce; ?>'}, function (result) {
+					jQuery.post(encodeURI(ajaxurl + '?action=PO_disable_compat_notices'), {PO_nonce: '<?php print esc_html($this->nonce); ?>'}, function (result) {
 						jQuery('.PO-compat-notices').remove();
 					});
 					return false;
@@ -837,7 +837,7 @@ class PluginOrganizer {
 			</div>
 			<script type="text/javascript" language="javascript">
 				jQuery('#PO_disable_admin_warning').click(function() {
-					jQuery.post(encodeURI(ajaxurl + '?action=PO_disable_admin_warning'), {PO_nonce: '<?php print $this->nonce; ?>'}, function (result) {
+					jQuery.post(encodeURI(ajaxurl + '?action=PO_disable_admin_warning'), {PO_nonce: '<?php print esc_html($this->nonce); ?>'}, function (result) {
 						jQuery('#PO_admin_warning').remove();
 					});
 					return false;
@@ -852,12 +852,12 @@ class PluginOrganizer {
 			?>
 			<div class="updated" id="PO_admin_notices">
 				<h2>Plugin Organizer is not set up correctly.</h2>
-				<?php _e( $errMsg, 'plugin-organizer' ); ?>
+				<?php print wp_kses_post($errMsg); ?>
 				<a href="#" id="PO_disable_admin_notices">Disable admin notices</a> - You will still recieve admin notices when you visit the Plugin Organizer settings page.
 			</div>
 			<script type="text/javascript" language="javascript">
 				jQuery('#PO_disable_admin_notices').click(function() {
-					jQuery.post(encodeURI(ajaxurl + '?action=PO_disable_admin_notices'), {PO_nonce: '<?php print $this->nonce; ?>'}, function (result) {
+					jQuery.post(encodeURI(ajaxurl + '?action=PO_disable_admin_notices'), {PO_nonce: '<?php print esc_html($this->nonce); ?>'}, function (result) {
 						jQuery('#PO_admin_notices').remove();
 					});
 					return false;
@@ -1033,7 +1033,7 @@ class PluginOrganizer {
 				$permalinks = $wpdb->get_results($wpdb->prepare($postSettingsQuery, $post_id), ARRAY_A);
 				if (sizeof($permalinks) > 0) {
 					foreach($permalinks as $permalink) {
-						print (($permalink['secure'] == '1')? 'https://':'http://' ) . $permalink['permalink'] . "<br />";
+						print esc_html((($permalink['secure'] == '1')? 'https://':'http://' ) . $permalink['permalink']) . "<br />";
 					}
 				}
 				break;
@@ -1086,7 +1086,7 @@ class PluginOrganizer {
 							}
 						}
 					}
-					print implode('<br />', $activeSites);
+					print wp_kses_post(implode('<br />', $activeSites));
 				}
 				break;
 			default:
@@ -1112,7 +1112,7 @@ class PluginOrganizer {
 						$assignedGroups .= '<a href="'.get_admin_url().'plugins.php?PO_group_view='.$group->ID.'">'.$group->post_title.'</a> ,';
 					}
 				}
-				print rtrim($assignedGroups, ',');
+				print wp_kses_post(rtrim($assignedGroups, ','));
 				break;
 			default:
 		}

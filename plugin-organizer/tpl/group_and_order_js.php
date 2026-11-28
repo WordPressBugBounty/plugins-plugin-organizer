@@ -89,7 +89,7 @@
 		} else if (groupList.length == 0) {
 			PO_display_ui_dialog('Alert', 'You must select at least one plugin to add to the group.');
 		} else {
-			var postVars = { 'PO_group_list[]': groupList, 'PO_group_name': newGroupName, PO_nonce: '<?php print $this->PO->nonce; ?>' };
+			var postVars = { 'PO_group_list[]': groupList, 'PO_group_name': newGroupName, PO_nonce: '<?php print esc_html($this->PO->nonce); ?>' };
 			PO_submit_ajax('PO_create_new_group', postVars, '#PO-plugin-wrapper', PO_update_group_controls);
 		}
 		return false;
@@ -112,7 +112,7 @@
 			});
 		}
 		
-		var postVars = { 'orderList[]': orderList, 'startOrder[]': startOrderList, PO_nonce: '<?php print $this->PO->nonce; ?>' };
+		var postVars = { 'orderList[]': orderList, 'startOrder[]': startOrderList, PO_nonce: '<?php print esc_html($this->PO->nonce); ?>' };
 		PO_submit_ajax('PO_plugin_organizer', postVars, '#PO-plugin-wrapper', callback);
 		
 		
@@ -137,7 +137,7 @@
 		if (groupList.length == 0) {
 			PO_display_ui_dialog('Alert', 'You must select at least one plugin to add to the group.');
 		} else {
-			var postVars = { 'PO_group_list[]': groupList, 'PO_group_ids[]': groupIds, PO_nonce: '<?php print $this->PO->nonce; ?>' };
+			var postVars = { 'PO_group_list[]': groupList, 'PO_group_ids[]': groupIds, PO_nonce: '<?php print esc_html($this->PO->nonce); ?>' };
 			PO_submit_ajax('PO_add_to_group', postVars, '#PO-plugin-wrapper', PO_update_group_containers);
 		}
 		return false;
@@ -161,7 +161,7 @@
 			PO_display_ui_dialog('Alert', 'You must select at least one plugin to remove from the group.');
 		} else {
 			if (confirm('Are you sure you wish to remove the selected plugins from the selected groups?')) {
-				var postVars = { 'PO_group_list[]': groupList, 'PO_group_ids[]': groupIds, PO_nonce: '<?php print $this->PO->nonce; ?>' };
+				var postVars = { 'PO_group_list[]': groupList, 'PO_group_ids[]': groupIds, PO_nonce: '<?php print esc_html($this->PO->nonce); ?>' };
 				PO_submit_ajax('PO_remove_plugins_from_group', postVars, '#PO-plugin-wrapper', PO_update_group_containers);
 			}
 		}
@@ -176,7 +176,7 @@
 		});
 		
 		if (confirm('Are you sure you wish to delete the selected groups?')) {
-			var postVars = { 'PO_group_ids[]': groupIds, PO_nonce: '<?php print $this->PO->nonce; ?>' };
+			var postVars = { 'PO_group_ids[]': groupIds, PO_nonce: '<?php print esc_html($this->PO->nonce); ?>' };
 			PO_submit_ajax('PO_delete_group', postVars, '#PO-plugin-wrapper', PO_update_group_controls);
 		}
 		return false;
@@ -191,7 +191,7 @@
 		} else if (newGroupName == '') {
 			PO_display_ui_dialog('Alert', 'You must enter a new name for the group if you want to change it.');
 		} else {
-			var postVars = { PO_nonce: '<?php print $this->PO->nonce; ?>', PO_group_id: group_id, PO_group_name: newGroupName };
+			var postVars = { PO_nonce: '<?php print esc_html($this->PO->nonce); ?>', PO_group_id: group_id, PO_group_name: newGroupName };
 			PO_submit_ajax('PO_edit_plugin_group_name', postVars, '#PO-plugin-wrapper', PO_update_group_controls);
 		}
 		return false;
@@ -199,7 +199,7 @@
 		
 	function PO_reset_to_default_order() {
 		if (confirm('Are you sure you want to reset the plugin load order back to default?')) {
-			var postVars = { PO_nonce: '<?php print $this->PO->nonce; ?>' };
+			var postVars = { PO_nonce: '<?php print esc_html($this->PO->nonce); ?>' };
 			PO_submit_ajax('PO_reset_to_default_order', postVars, '#PO-plugin-wrapper', function() {location.reload()});
 		}
 		return false;
@@ -209,7 +209,7 @@
 		jQuery('.plugin-form').each(function() {
 			var pluginSelector = jQuery(this).prop('id').replace('PO-plugin-form-', '');
 			jQuery(this).find('.PO-plugin-action-checkbox').each(function() {
-				var postVars = { 'PO_plugin_path': jQuery(this).val(), PO_nonce: '<?php print $this->PO->nonce; ?>' };
+				var postVars = { 'PO_plugin_path': jQuery(this).val(), PO_nonce: '<?php print esc_html($this->PO->nonce); ?>' };
 					
 				jQuery.post(encodeURI(ajaxurl + '?action=PO_get_plugin_group_container'), postVars, function (result) {
 					try {
@@ -236,7 +236,7 @@
 
 
 	function PO_update_group_select() {
-		var postVars = { PO_nonce: '<?php print $this->PO->nonce; ?>' };
+		var postVars = { PO_nonce: '<?php print esc_html($this->PO->nonce); ?>' };
 		
 		jQuery.post(encodeURI(ajaxurl + '?action=PO_get_group_list'), postVars, function (result) {
 			var groupList = jQuery.parseJSON(result);

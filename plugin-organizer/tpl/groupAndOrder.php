@@ -16,7 +16,7 @@ $groups = get_posts(array('post_type'=>'plugin_group', 'posts_per_page'=>-1));
 		Existing Group Name: <select id="PO-group-name" name="plugin_groups" multiple="multiple">
 			<option value="" disabled>-- Select Group --</option>
 			<?php foreach ($groups as $group) { ?>
-				<option value="<?php print $group->ID; ?>"><?php print preg_replace("/'/", "\'", $group->post_title); ?></option>
+				<option value="<?php print esc_attr($group->ID); ?>"><?php print esc_html(preg_replace("/'/", "\'", $group->post_title)); ?></option>
 			<?php } ?>
 		</select>
 	</div>
@@ -59,22 +59,22 @@ $groups = get_posts(array('post_type'=>'plugin_group', 'posts_per_page'=>-1));
 		
 		foreach($plugins as $pluginStatus=>$pluginList) {
 			?>
-			<div id="PO-<?php print $pluginStatus; ?>-plugins">
+			<div id="PO-<?php print esc_attr($pluginStatus); ?>-plugins">
 			<?php
 			foreach ($pluginList as $pluginPath=>$plugin) {
 				$pluginSelector = preg_replace('/[^A-Za-z0-9\-]/', '', preg_replace('/\s/', '-', $plugin['Name']));
 				?>
-				<div class="plugin <?php print $pluginStatus; ?>">
-					<div id="PO-plugin-form-<?php print $pluginSelector; ?>" class="plugin-form">
-						<input class="PO-plugin-action-checkbox" type="checkbox" name="plugins[]" value="<?php print $pluginPath; ?>" />
+				<div class="plugin <?php print esc_attr($pluginStatus); ?>">
+					<div id="PO-plugin-form-<?php print esc_attr($pluginSelector); ?>" class="plugin-form">
+						<input class="PO-plugin-action-checkbox" type="checkbox" name="plugins[]" value="<?php print esc_attr($pluginPath); ?>" />
 					</div>
 					<div class="plugin-info">
-						<input type="hidden" name="start_order[]" class="start-order" value="<?php print $count; ?>" />
-						<?php print $plugin['Name']; ?>
+						<input type="hidden" name="start_order[]" class="start-order" value="<?php print esc_attr($count); ?>" />
+						<?php print esc_html($plugin['Name']); ?>
 					</div>
-					<div id="<?php print $pluginSelector; ?>-plugin-groups" class="plugin-groups">
-						<div id="PO-expand-info-<?php print $pluginSelector; ?>" class="dashicons PO-dashicon fa fa-plus-square-o expand-info-icon"></div>
-						<div id="PO-info-container-<?php print $pluginSelector; ?>" class="PO-info-container">
+					<div id="<?php print esc_attr($pluginSelector); ?>-plugin-groups" class="plugin-groups">
+						<div id="PO-expand-info-<?php print esc_attr($pluginSelector); ?>" class="dashicons PO-dashicon fa fa-plus-square-o expand-info-icon"></div>
+						<div id="PO-info-container-<?php print esc_attr($pluginSelector); ?>" class="PO-info-container">
 							<div class="PO-info-inner">
 								<?php
 								$groups = get_posts(array('post_type'=>'plugin_group', 'posts_per_page'=>-1));
@@ -86,7 +86,7 @@ $groups = get_posts(array('post_type'=>'plugin_group', 'posts_per_page'=>-1));
 										$assignedGroups .= '<a href="'.get_admin_url().'plugins.php?PO_group_view='.$group->ID.'">'.$group->post_title.'</a><br /><hr>';
 									}
 								}
-								print rtrim($assignedGroups, ',');
+								print wp_kses_post(rtrim($assignedGroups, ','));
 								?>
 							</div>
 						</div>

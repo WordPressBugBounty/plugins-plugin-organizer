@@ -24,7 +24,7 @@ if ( current_user_can( 'activate_plugins' ) ) {
 				disabledMobileGroupList[disabledMobileGroupList.length] = jQuery(this).val();
 			});
 			
-			var postVars = { 'PO_disabled_std_plugin_list[]': disabledList, 'PO_disabled_mobile_plugin_list[]': disabledMobileList, 'PO_disabled_std_group_list[]': disabledGroupList, 'PO_disabled_mobile_group_list[]': disabledMobileGroupList, PO_nonce: '<?php print $this->PO->nonce; ?>' };
+			var postVars = { 'PO_disabled_std_plugin_list[]': disabledList, 'PO_disabled_mobile_plugin_list[]': disabledMobileList, 'PO_disabled_std_group_list[]': disabledGroupList, 'PO_disabled_mobile_group_list[]': disabledMobileGroupList, PO_nonce: '<?php print esc_html($this->PO->nonce); ?>' };
 			PO_submit_ajax('PO_save_global_plugins', postVars, '#PO-global-plugins-container', function(){});
 		}
 	</script>
